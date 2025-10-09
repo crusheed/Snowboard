@@ -8,24 +8,29 @@ public class PlayerController : MonoBehaviour
     private InputAction moveAction;
     private Rigidbody2D rb;
     private SurfaceEffector2D surfEffector;
-    Vector2 moveVector;
-    
+    private Vector2 moveVector;
+
+    private float turns = 0f;
+
     [SerializeField] private float torqueAmount = 1f;
     [SerializeField] private ParticleSystem particle;
     [SerializeField] private float baseSpeed = 20f;
     [SerializeField] private float boostSpeed = 40f;
+
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
         rb = GetComponent<Rigidbody2D>();
         surfEffector = FindAnyObjectByType<SurfaceEffector2D>();
     }
+
     void Update()
     {
         RotatePlayer();
         RespondToBoost();
-    }
+        CalculateTurns();
 
+    }
 
     private void OnCollisionEnter2D(Collision2D other)
     {
@@ -33,9 +38,8 @@ public class PlayerController : MonoBehaviour
         {
             particle.Play();
         }
-
     }
-    
+
     private void OnCollisionExit2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Floor"))
@@ -59,14 +63,52 @@ public class PlayerController : MonoBehaviour
 
     private void RespondToBoost()
     {
-        
         if (moveVector.y > 0)
         {
             surfEffector.speed = boostSpeed;
-        }else if (moveVector.y == 0)
+        }
+        else
         {
             surfEffector.speed = baseSpeed;
         }
     }
 
+    public void BlockMovement()
+    {
+        moveAction.Disable();
+    }
+
+    public void UnblockMovement()
+    {
+        moveAction.Enable();
+    }
+
+    private void CalculateTurns()
+    {
+        if (Mathf.Abs(rb.rotation) >= 360f)
+        {
+            turns++;
+            rb.rotation = 0f;
+            Debug.Log("Vueltas: " + turns);
+        }
+    }
+
+    private void ActivatePowerUp(PowerUpSO powerUp)
+    {
+        if (powerUp.PowerUpName == "HyperSpeed")
+        {
+            baseSpeed += powerUp.PowerUpValue;
+            boostSpeed += powerUp.PowerUpValue;
+        }
+        else if (powerUp.PowerUpName == "HyperTorque")
+        {
+            torqueAmount += powerUp.PowerUpValue;
+        }
+    }
+
+    public float Turns
+    {
+        get => turns;
+        set => turns = value;
+    }
 }
