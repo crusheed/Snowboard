@@ -7,6 +7,7 @@ public class LoseController : MonoBehaviour
     [SerializeField] private ParticleSystem particle;
     public PlayerController playerController;
     
+    
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Floor"))

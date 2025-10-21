@@ -16,6 +16,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ParticleSystem particle;
     [SerializeField] private float baseSpeed = 20f;
     [SerializeField] private float boostSpeed = 40f;
+    [SerializeField] LoseController loseController;
 
     void Start()
     {
@@ -26,10 +27,13 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        RotatePlayer();
         RespondToBoost();
         CalculateTurns();
+    }
 
+    private void FixedUpdate()
+    {
+        RotatePlayer();
     }
 
     private void OnCollisionEnter2D(Collision2D other)
@@ -53,11 +57,11 @@ public class PlayerController : MonoBehaviour
         moveVector = moveAction.ReadValue<Vector2>();
         if (moveVector.x < 0)
         {
-            rb.AddTorque(torqueAmount);
+            rb.AddTorque(torqueAmount * Time.deltaTime, ForceMode2D.Impulse);
         }
         else if (moveVector.x > 0)
         {
-            rb.AddTorque(-torqueAmount);
+            rb.AddTorque(-torqueAmount * Time.deltaTime, ForceMode2D.Impulse);
         }
     }
 
@@ -93,7 +97,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void ActivatePowerUp(PowerUpSO powerUp)
+    public void ActivatePowerUp(PowerUpSO powerUp)
     {
         if (powerUp.PowerUpName == "HyperSpeed")
         {
@@ -104,6 +108,19 @@ public class PlayerController : MonoBehaviour
         {
             torqueAmount += powerUp.PowerUpValue;
         }
+    }
+
+    public void DesactivatePowerUp(PowerUpSO powerUp)
+    {
+        if (powerUp.PowerUpName == "HyperSpeed")
+        {
+            baseSpeed -= powerUp.PowerUpValue;
+            boostSpeed -= powerUp.PowerUpValue;
+        }
+        else if (powerUp.PowerUpName == "HyperTorque")
+        {
+            torqueAmount -= powerUp.PowerUpValue;
+        } 
     }
 
     public float Turns
